@@ -5,9 +5,9 @@ val: valid/images
 test: test/images
 
 names:
-  0: eur5
-  1: eur10
-  2: eur20
-  3: eur50
-  4: eur100
-  5: eur200
+  0: 5_euro
+  1: 10_euro
+  2: 20_euro
+  3: 50_euro
+  4: 100_euro
+  5: 200_euro
