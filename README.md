@@ -5,7 +5,7 @@ KI-gestützte Erkennung und Zählung von Euro-Banknoten mit YOLO (Ultralytics, N
 ## Struktur
 
 ```
-data.yaml                 Datensatz-Konfiguration (Klassen eur5 … eur200)
+data.yaml                 Datensatz-Konfiguration (Klassen 5_euro … 200_euro)
 train.py                  Training
 evaluate.py               Auswertung auf dem Testdatensatz (mAP50)
 count.py                  Erkennen und Zählen auf Bild oder Webcam
