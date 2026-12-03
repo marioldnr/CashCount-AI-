@@ -3,7 +3,7 @@ from ultralytics import YOLO
 
 from kamera import oeffne_kamera
 
-model = YOLO("models/best.pt")
+model = YOLO("models/best_v2.pt")
 werte = {"5_euro": 5, "10_euro": 10, "20_euro": 20, "50_euro": 50,
          "100_euro": 100, "200_euro": 200}
 

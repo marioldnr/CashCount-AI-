@@ -1,0 +1,1 @@
+HANDY_WLAN = "http://10.9.226.22:4747/video"
