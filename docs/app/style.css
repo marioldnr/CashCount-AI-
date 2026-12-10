@@ -65,6 +65,8 @@ main { max-width: 560px; margin: 0 auto; padding: 12px; }
   display: block; width: 100%; height: auto;
 }
 .kamera-box #standbild { position: absolute; inset: 0; height: 100%; }
+/* hidden muss gewinnen, sonst bleibt das eingefrorene Bild nach "Weiter" stehen */
+.kamera-box [hidden] { display: none !important; }
 .kamera-box #boxen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .kamera-hinweis {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
