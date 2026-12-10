@@ -1,29 +1,75 @@
 # CashCount AI
 
-KI-gestützte Erkennung und Zählung von Euro-Banknoten mit YOLO (Ultralytics, Nano).
+KI-gestützte Erkennung und Zählung von Euro-Banknoten per Kamera – mit kleinem Konto
+(Einzahlungen und Ausgaben). Schulprojekt von Christina Kiesl und Mario Lindner.
+
+Die Erkennung läuft mit **YOLOv8 Nano** (Ultralytics), trainiert auf eigenen Fotos,
+gelabelt in Roboflow.
+
+## App starten
+
+```
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python src/app.py
+```
+
+Die App sucht beim Start automatisch eine Kamera (Handy WLAN → Handy USB → Webcam).
+
+### Funktionen
+
+- Live-Erkennung der Scheine mit Zählung und Summe (geglättet, kein Flackern)
+- **Einfrieren** (Leertaste) und **Bild hochladen** – ein gespeichertes Foto statt Kamerabild auswerten
+- **Kamera** und **Modell** oben auswählen – so lassen sich verschiedene Modelle am selben Bild vergleichen
+- **Konto:** gezählte Summe einzahlen, Ausgaben mit Betrag und Zweck abziehen
+- **Kontoverlauf** als Tabelle, Download als CSV (`protokoll/konto.csv`, öffnet direkt in Excel)
+- **Unsichere Bilder sammeln** (an/aus): Bilder mit Erkennungen zwischen 30 % und 50 % Sicherheit
+  landen in `unsichere_bilder/` – für die nächste Trainingsrunde
+
+### Eigene Kamera einrichten
+
+Standard: Webcam = 0, Handy per USB = 1. Wer etwas anderes braucht (z. B. DroidCam über WLAN),
+kopiert `src/kamera_config_beispiel.py` nach `src/kamera_config.py` und passt sie an.
+Diese Datei wird nicht ins Git hochgeladen.
+
+## Modelle
+
+| Version | Datensatz | Bilder (inkl. Augmentation) | Klassen | Training | mAP50 (Validierung) |
+|---|---|---|---|---|---|
+| `models/best.pt` (v1) | cashcount | 155 | 5–200 € | 30 Epochen ab yolov8n | 0,995 |
+| `models/best_v2.pt` | cashcount_v2 | 2.071 | 5–200 € | 50 Epochen ab yolov8n | 0,985 |
+| `models/best_v3.pt` | cashcount_v3 | 3.271 | 5–50 € | 30 Epochen ab v2 | 0,986 |
+
+v1 wurde auf sehr wenigen Bildern bewertet, der Wert ist daher wenig aussagekräftig.
+Die App nutzt standardmäßig **v3**. Augmentation in Roboflow (ab v2): Drehung ±15°,
+Helligkeit ±20 %, leichte Unschärfe – je 3 Varianten pro Trainingsbild.
 
 ## Struktur
 
 ```
-data.yaml                 Datensatz-Konfiguration (Klassen 5_euro … 200_euro)
-train.py                  Training
-evaluate.py               Auswertung auf dem Testdatensatz (mAP50)
-count.py                  Erkennen und Zählen auf Bild oder Webcam
-cashcount/                gemeinsamer Code (Einstellungen, Zähllogik)
-scripts/setup_datenordner.py   legt den Cloud-Datenordner an
-datasets/                 lokale Kopie des Roboflow-Exports (nicht im Git)
-runs/                     Trainingsergebnisse (nicht im Git)
+src/app.py                 Oberfläche (Tkinter): Erkennung, Konto, Kontoverlauf
+src/kamera.py              Kamera suchen und öffnen (mit schnellem Check für WLAN-Kameras)
+src/fotos_aufnehmen.py     Trainingsfotos aufnehmen (Leertaste = Foto)
+src/kamera_finden.py       zeigt, welche Kameranummern funktionieren
+train.py                   Training
+evaluate.py                Auswertung auf dem Testdatensatz
+count.py                   Erkennen und Zählen ohne Oberfläche (Bild oder Kamera)
+cashcount/                 gemeinsamer Code (Einstellungen, Zähllogik)
+docs/labeling-regeln.md    Regeln fürs Labeln in Roboflow
+models/                    trainierte Modelle (nicht im Git)
+datasets/                  Roboflow-Exporte (nicht im Git)
+runs/                      Trainingsergebnisse, Grafiken (nicht im Git)
 ```
 
-## Ablauf
+## Training und Auswertung
 
 ```
-pip install -r requirements.txt
-python scripts/setup_datenordner.py "<Cloud-Ordner>"
-# Roboflow-Export nach datasets/v1/ kopieren
-python train.py --epochs 100
-python evaluate.py runs/train/weights/best.pt
-python count.py runs/train/weights/best.pt --quelle 0
+python train.py --epochs 50
+python evaluate.py models/best_v3.pt
+python count.py models/best_v3.pt --quelle bild.jpg
 ```
 
-Bilder und Modelle gehören nicht ins Repository.
+Ergebnisse und Grafiken (z. B. `results.png`, `confusion_matrix.png`) liegen in `runs/detect/<name>/`.
+
+Bilder, Datensätze und Modelle gehören nicht ins Repository.

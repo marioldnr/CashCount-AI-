@@ -26,3 +26,6 @@ CashCountAI_Daten/
 # Von der App erzeugt (persönliche Daten / Sammelbilder)
 protokoll/
 unsichere_bilder/
+
+# Persönliche Kamera-Einstellungen (jeder hat seine eigene, Vorlage: src/kamera_config_beispiel.py)
+src/kamera_config.py
