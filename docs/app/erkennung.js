@@ -6,16 +6,17 @@ export const KLASSEN = ["10_euro", "20_euro", "50_euro", "5_euro"];
 
 export const WERTE = { "5_euro": 5, "10_euro": 10, "20_euro": 20, "50_euro": 50 };
 
-export const EINGABE = 640;        // Bildgröße, mit der das Modell trainiert wurde
+export const EINGABE = 640;        // Standard-Bildgröße (Training); die Handy-App nutzt meist 416 (schneller)
 export const CONF = 0.5;           // ab dieser Sicherheit wird ein Schein gezählt
 export const IOU = 0.7;            // Überlappung, ab der doppelte Boxen entfernt werden (wie Ultralytics)
 
 
 /**
- * Bringt ein Kamerabild auf 640x640 (Letterbox: Seitenverhältnis bleibt, Rand grau)
- * und wandelt es in das Format, das das Modell erwartet: Float32, RGB, 0..1, [1, 3, 640, 640].
+ * Bringt ein Kamerabild auf groesse x groesse (Letterbox: Seitenverhältnis bleibt, Rand grau)
+ * und wandelt es in das Format, das das Modell erwartet: Float32, RGB, 0..1, [1, 3, groesse, groesse].
  */
-export function vorbereiten(quelle, breite, hoehe, canvas) {
+export function vorbereiten(quelle, breite, hoehe, canvas, groesse = EINGABE) {
+  const EINGABE = groesse;
   const skala = Math.min(EINGABE / breite, EINGABE / hoehe);
   const neuB = Math.round(breite * skala);
   const neuH = Math.round(hoehe * skala);

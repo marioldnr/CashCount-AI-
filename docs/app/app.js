@@ -6,7 +6,12 @@ import {
 } from "./erkennung.js";
 import * as konto from "./konto.js";
 
-const MODELL_DATEI = "model/best_v3.onnx";
+// Erst das schnellere 416er-Modell versuchen, sonst das 640er (scripts/export_web_modell.py)
+const MODELLE = [
+  { datei: "model/best_v3_416.onnx", groesse: 416 },
+  { datei: "model/best_v3.onnx", groesse: 640 },
+];
+const ORT_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 const GLAETTUNG_BILDER = 5;   // Handy schafft weniger Bilder pro Sekunde als der Laptop
 const FARBEN = { "5_euro": "#64748b", "10_euro": "#dc2626", "20_euro": "#2563eb", "50_euro": "#ea580c" };
 
@@ -23,6 +28,7 @@ const hilfsCanvas = document.createElement("canvas");   // für die 640x640-Vorb
 // Zustand
 // ---------------------------------------------------------------------------
 let session = null;
+let modellGroesse = 640;
 let eingefroren = false;
 let laeuft = false;
 let verlauf = [];
@@ -50,20 +56,68 @@ function modellStatus(text, klasse) {
 // ---------------------------------------------------------------------------
 // Start: Modell laden und Kamera öffnen
 // ---------------------------------------------------------------------------
-async function ladeModell() {
+function ladeSkript(src) {
+  return new Promise((fertig, fehler) => {
+    const skript = document.createElement("script");
+    skript.src = src;
+    skript.onload = fertig;
+    skript.onerror = fehler;
+    document.head.appendChild(skript);
+  });
+}
+
+/** Lädt ONNX Runtime: zuerst die Version mit WebGPU (Grafikchip), sonst die normale. */
+async function ladeOrt() {
   try {
-    ort.env.wasm.numThreads = 1;
-    ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
-    session = await ort.InferenceSession.create(MODELL_DATEI, {
-      executionProviders: ["wasm"],
+    await ladeSkript(ORT_CDN + "ort.webgpu.min.js");
+  } catch {
+    await ladeSkript(ORT_CDN + "ort.min.js");
+  }
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmPaths = ORT_CDN;
+}
+
+/** Versucht ein Modell zu öffnen und einmal laufen zu lassen. Gibt die Session zurück oder null. */
+async function oeffneModell(modell, backend) {
+  try {
+    const s = await ort.InferenceSession.create(modell.datei, {
+      executionProviders: [backend],
       graphOptimizationLevel: "all",
     });
-    modellStatus("Modell bereit", "bereit");
+    // Probelauf: manche Handys melden WebGPU, scheitern aber beim Rechnen
+    const leer = new Float32Array(3 * modell.groesse * modell.groesse);
+    await s.run({ [s.inputNames[0]]: new ort.Tensor("float32", leer, [1, 3, modell.groesse, modell.groesse]) });
+    return s;
+  } catch (fehler) {
+    console.warn(`${modell.datei} mit ${backend} nicht möglich:`, fehler);
+    return null;
+  }
+}
+
+async function ladeModell() {
+  try {
+    await ladeOrt();
   } catch (fehler) {
     console.error(fehler);
-    modellStatus("Modell fehlt", "fehler");
-    meldung(`Modell konnte nicht geladen werden (${MODELL_DATEI}).`, "rot");
+    modellStatus("Keine Verbindung", "fehler");
+    meldung("KI-Bibliothek konnte nicht geladen werden – Internet prüfen.", "rot");
+    return;
   }
+
+  const backends = navigator.gpu ? ["webgpu", "wasm"] : ["wasm"];
+  for (const modell of MODELLE) {
+    for (const backend of backends) {
+      const s = await oeffneModell(modell, backend);
+      if (s) {
+        session = s;
+        modellGroesse = modell.groesse;
+        modellStatus(`Bereit · ${backend === "webgpu" ? "GPU" : "CPU"} · ${modell.groesse}`, "bereit");
+        return;
+      }
+    }
+  }
+  modellStatus("Modell fehlt", "fehler");
+  meldung("Modell konnte nicht geladen werden (docs/app/model/).", "rot");
 }
 
 async function starteKamera() {
@@ -94,8 +148,8 @@ async function starteKamera() {
 // ---------------------------------------------------------------------------
 async function erkenneBild() {
   const breite = video.videoWidth, hoehe = video.videoHeight;
-  const vorbereitung = vorbereiten(video, breite, hoehe, hilfsCanvas);
-  const eingabe = new ort.Tensor("float32", vorbereitung.daten, [1, 3, 640, 640]);
+  const vorbereitung = vorbereiten(video, breite, hoehe, hilfsCanvas, modellGroesse);
+  const eingabe = new ort.Tensor("float32", vorbereitung.daten, [1, 3, modellGroesse, modellGroesse]);
   const ergebnis = await session.run({ [session.inputNames[0]]: eingabe });
   const ausgabe = ergebnis[session.outputNames[0]];
   return auswerten(ausgabe.data, ausgabe.dims, vorbereitung, CONF, IOU);

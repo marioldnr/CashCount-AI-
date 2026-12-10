@@ -50,6 +50,7 @@ FARBE_KARTE = "#ffffff"
 FARBE_KOPF = "#1e293b"
 FARBE_TEXT = "#0f172a"
 FARBE_GRAU = "#64748b"
+FARBE_LINIE = "#e2e8f0"
 FARBE_GRUEN = "#16a34a"
 FARBE_ROT = "#dc2626"
 FARBE_BLAU = "#2563eb"
@@ -132,7 +133,14 @@ class CashCountApp:
         self._zeige_zaehlung()
         self._zeige_kontostand()
         self.root.protocol("WM_DELETE_WINDOW", self.beenden)
+        # Leertaste = Einfrieren. Knöpfe und Häkchen sollen die Leertaste NICHT abfangen
+        # (sonst würde z. B. "Einzahlen" ein zweites Mal ausgelöst).
+        for klasse in ("TButton", "TCheckbutton", "TCombobox"):
+            self.root.unbind_class(klasse, "<Key-space>")
         self.root.bind("<space>", self._leertaste)
+        # Klick irgendwohin (außer in ein Eingabefeld) -> Tastatur zurück ans Hauptfenster
+        self.root.bind_all("<Button-1>", self._klick_irgendwo, add="+")
+        self.root.focus_force()
         self.aktualisiere()
 
     # -----------------------------------------------------------------------
@@ -165,7 +173,7 @@ class CashCountApp:
         style.configure("ScheinAus.TLabel", background=FARBE_KARTE, foreground="#cbd5e1",
                         font=(SCHRIFT, 12))
         style.configure("Summe.TLabel", background=FARBE_KARTE, font=(SCHRIFT, 20, "bold"))
-        style.configure("Kontostand.TLabel", background=FARBE_KARTE, font=(SCHRIFT, 26, "bold"))
+        style.configure("Kontostand.TLabel", background=FARBE_KARTE, font=(SCHRIFT, 22, "bold"))
         style.configure("Klein.TLabel", background=FARBE_KARTE, foreground=FARBE_GRAU,
                         font=(SCHRIFT, 9))
         style.configure("Bild.TLabel", background="#0f172a", foreground="#94a3b8",
@@ -193,7 +201,7 @@ class CashCountApp:
 
     def _karte(self, eltern, titel):
         """Weißer Kasten mit kleiner grauer Überschrift. Gibt den Inhaltsbereich zurück."""
-        karte = ttk.Frame(eltern, style="Karte.TFrame", padding=14)
+        karte = ttk.Frame(eltern, style="Karte.TFrame", padding=12)
         karte.pack(fill="x", pady=(0, 12))
         ttk.Label(karte, text=titel.upper(), style="KarteTitel.TLabel").pack(anchor="w")
         inhalt = ttk.Frame(karte, style="Karte.TFrame")
@@ -258,6 +266,7 @@ class CashCountApp:
             justify="center",
         )
         self.bild_label.pack(fill="both", expand=True)
+        self.bild_label.bind("<Button-1>", self._bild_klick)   # aufs Bild klicken = Einfrieren
 
         unter_bild = ttk.Frame(links, style="Karte.TFrame")
         unter_bild.pack(fill="x", pady=(10, 0))
@@ -266,14 +275,19 @@ class CashCountApp:
             unter_bild, text="Einfrieren", style="Hell.TButton",
             command=self.umschalten_einfrieren, width=18,
         )
-        self.einfrieren_button.pack(side="left")
-        ttk.Label(unter_bild, text="(Leertaste)", style="Klein.TLabel").pack(
-            side="left", padx=(8, 0)
+        self.leertaste_hinweis = ttk.Label(
+            unter_bild, text="(Leertaste oder aufs Bild klicken)", style="Klein.TLabel"
+        )
+        # Nur sichtbar, wenn ein hochgeladenes Bild angezeigt wird
+        self.kamera_button = ttk.Button(
+            unter_bild, text="Zurück zur Kamera", style="Blau.TButton",
+            command=self.zurueck_zur_kamera,
         )
 
         self.status_label = tk.Label(unter_bild, text="", bg=FARBE_KARTE, fg=FARBE_TEXT,
                                      font=(SCHRIFT, 10))
         self.status_label.pack(side="right")
+        self._zeige_knoepfe()
 
         # ===================================================================
         # Rechts: Seitenleiste mit allem rund ums Geld
@@ -281,36 +295,40 @@ class CashCountApp:
         seite = ttk.Frame(self.root)
         seite.grid(row=1, column=1, sticky="ns", padx=(0, 18), pady=18)
 
-        # --- Karte: Erkannte Scheine ---
+        # --- Karte: Erkannte Scheine (2 Spalten, nur Scheine, die das Modell kennt) ---
         erkannt = self._karte(seite, "Erkannte Scheine")
-        erkannt.columnconfigure(1, weight=1)
+        self.scheine_raster = ttk.Frame(erkannt, style="Karte.TFrame")
+        self.scheine_raster.pack(fill="x")
+        self.scheine_raster.columnconfigure((0, 1), weight=1, uniform="schein")
         self.zeilen = {}
-        for i, (klasse, wert) in enumerate(WERTE.items()):
-            name = ttk.Label(erkannt, text=f"{wert} €", style="Schein.TLabel")
-            name.grid(row=i, column=0, sticky="w", pady=1)
-            anzahl = ttk.Label(erkannt, text="0 ×", style="ScheinAnzahl.TLabel")
-            anzahl.grid(row=i, column=1, sticky="e", pady=1)
-            self.zeilen[klasse] = (name, anzahl)
+        for klasse, wert in WERTE.items():
+            rahmen = tk.Frame(self.scheine_raster, bg=FARBE_KARTE,
+                              highlightthickness=1, highlightbackground=FARBE_LINIE)
+            tk.Label(rahmen, text=f"{wert} €", bg=FARBE_KARTE, fg=FARBE_GRAU,
+                     font=(SCHRIFT, 11)).pack(side="left", padx=(10, 0), pady=5)
+            anzahl = tk.Label(rahmen, text="0", bg=FARBE_KARTE, fg=FARBE_TEXT,
+                              font=(SCHRIFT, 15, "bold"))
+            anzahl.pack(side="right", padx=(0, 10), pady=5)
+            self.zeilen[klasse] = (rahmen, anzahl)
+        self._sichtbare_scheine = None
 
-        n = len(WERTE)
-        ttk.Separator(erkannt).grid(row=n, column=0, columnspan=2, sticky="ew", pady=10)
-        ttk.Label(erkannt, text="Summe", style="Schein.TLabel").grid(row=n + 1, column=0, sticky="w")
+        summe_zeile = ttk.Frame(erkannt, style="Karte.TFrame")
+        summe_zeile.pack(fill="x", pady=(10, 0))
+        ttk.Label(summe_zeile, text="Summe", style="Schein.TLabel").pack(side="left")
         self.summe_var = tk.StringVar(value="0 €")
-        ttk.Label(erkannt, textvariable=self.summe_var, style="Summe.TLabel").grid(
-            row=n + 1, column=1, sticky="e"
-        )
+        ttk.Label(summe_zeile, textvariable=self.summe_var, style="Summe.TLabel").pack(side="right")
 
         self.einzahlen_button = ttk.Button(
             erkannt, text="Einzahlen", style="Gruen.TButton", command=self.einzahlen
         )
-        self.einzahlen_button.grid(row=n + 2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
+        self.einzahlen_button.pack(fill="x", pady=(10, 0))
 
-        # --- Karte: Konto ---
-        konto = self._karte(seite, "Kontostand")
+        # --- Karte: Konto (Kontostand, letzte Buchungen, Geld ausgeben) ---
+        konto = self._karte(seite, "Konto")
         self.kontostand_var = tk.StringVar(value="0,00 €")
         ttk.Label(konto, textvariable=self.kontostand_var, style="Kontostand.TLabel").pack(anchor="w")
 
-        ttk.Label(konto, text="Letzte Buchungen", style="Klein.TLabel").pack(anchor="w", pady=(8, 2))
+        ttk.Label(konto, text="Letzte Buchungen", style="Klein.TLabel").pack(anchor="w", pady=(6, 2))
         liste = ttk.Frame(konto, style="Karte.TFrame")
         liste.pack(fill="x")
         liste.columnconfigure(0, weight=1)
@@ -323,23 +341,27 @@ class CashCountApp:
             betrag.grid(row=i, column=1, sticky="e")
             self.letzte_buchungen.append((text, betrag))
 
-        ttk.Button(konto, text="Kontoverlauf anzeigen", style="Hell.TButton",
-                   command=self.oeffne_konto).pack(fill="x", pady=(10, 0))
+        ttk.Separator(konto).pack(fill="x", pady=10)
 
-        # --- Karte: Ausgabe ---
-        ausgabe = self._karte(seite, "Geld ausgeben")
-        ausgabe.columnconfigure(1, weight=1)
-        ttk.Label(ausgabe, text="Betrag (€)", style="Karte.TLabel").grid(row=0, column=0, sticky="w")
-        self.betrag_eingabe = ttk.Entry(ausgabe, width=14)
-        self.betrag_eingabe.grid(row=0, column=1, sticky="ew", pady=3, padx=(10, 0))
+        formular = ttk.Frame(konto, style="Karte.TFrame")
+        formular.pack(fill="x")
+        formular.columnconfigure(1, weight=1)
+        ttk.Label(formular, text="Betrag (€)", style="Karte.TLabel").grid(row=0, column=0, sticky="w")
+        self.betrag_eingabe = ttk.Entry(formular, width=14)
+        self.betrag_eingabe.grid(row=0, column=1, sticky="ew", pady=2, padx=(10, 0))
+        ttk.Label(formular, text="Wofür", style="Karte.TLabel").grid(row=1, column=0, sticky="w")
+        self.zweck_eingabe = ttk.Entry(formular, width=14)
+        self.zweck_eingabe.grid(row=1, column=1, sticky="ew", pady=2, padx=(10, 0))
 
-        ttk.Label(ausgabe, text="Wofür", style="Karte.TLabel").grid(row=1, column=0, sticky="w")
-        self.zweck_eingabe = ttk.Entry(ausgabe, width=14)
-        self.zweck_eingabe.grid(row=1, column=1, sticky="ew", pady=3, padx=(10, 0))
-
-        ttk.Button(ausgabe, text="Ausgeben", style="Rot.TButton", command=self.ausgeben).grid(
-            row=2, column=0, columnspan=2, sticky="ew", pady=(10, 0)
+        knoepfe = ttk.Frame(konto, style="Karte.TFrame")
+        knoepfe.pack(fill="x", pady=(10, 0))
+        knoepfe.columnconfigure((0, 1), weight=1, uniform="knopf")
+        ttk.Button(knoepfe, text="Ausgeben", style="Rot.TButton", command=self.ausgeben).grid(
+            row=0, column=0, sticky="ew", padx=(0, 4)
         )
+        ttk.Button(knoepfe, text="Kontoverlauf", style="Hell.TButton",
+                   command=self.oeffne_konto).grid(row=0, column=1, sticky="ew", padx=(4, 0))
+
         # Enter im Betrag- oder Wofür-Feld = Ausgeben
         self.betrag_eingabe.bind("<Return>", lambda e: self.ausgeben())
         self.zweck_eingabe.bind("<Return>", lambda e: self.ausgeben())
@@ -402,8 +424,10 @@ class CashCountApp:
     def _zeige_bild(self, bild_bgr):
         bild_rgb = cv2.cvtColor(bild_bgr, cv2.COLOR_BGR2RGB)
         hoehe, breite = bild_rgb.shape[:2]
-        neue_hoehe = int(hoehe * BILD_BREITE / breite)
-        bild = Image.fromarray(bild_rgb).resize((BILD_BREITE, neue_hoehe))
+        # nicht höher als der Bildschirm erlaubt (Platz für Kopfzeile und Knöpfe lassen)
+        max_hoehe = max(240, self.root.winfo_screenheight() - 260)
+        skala = min(BILD_BREITE / breite, max_hoehe / hoehe)
+        bild = Image.fromarray(bild_rgb).resize((int(breite * skala), int(hoehe * skala)))
         self._foto = ImageTk.PhotoImage(bild)
         self.bild_label.configure(image=self._foto, text="")
 
@@ -412,14 +436,21 @@ class CashCountApp:
 
     def _zeige_zaehlung(self):
         bekannt = self._bekannte_klassen()
-        for klasse, (name, anzahl) in self.zeilen.items():
-            if klasse in bekannt:
-                anzahl.configure(text=f"{self.erkannt[klasse]} ×", style="ScheinAnzahl.TLabel")
-                name.configure(style="Schein.TLabel")
-            else:
-                # Schein, den das gewählte Modell nicht kennt -> ausgegraut
-                anzahl.configure(text="–", style="ScheinAus.TLabel")
-                name.configure(style="ScheinAus.TLabel")
+        sichtbar = [klasse for klasse in WERTE if klasse in bekannt]
+        if sichtbar != self._sichtbare_scheine:
+            # Nur Scheine anzeigen, die das gewählte Modell kennt (neu anordnen bei Modellwechsel)
+            for rahmen, _ in self.zeilen.values():
+                rahmen.grid_remove()
+            for i, klasse in enumerate(sichtbar):
+                self.zeilen[klasse][0].grid(row=i // 2, column=i % 2, sticky="ew", padx=3, pady=3)
+            self._sichtbare_scheine = sichtbar
+
+        for klasse in sichtbar:
+            rahmen, anzahl = self.zeilen[klasse]
+            n = self.erkannt[klasse]
+            anzahl.configure(text=str(n))
+            rahmen.configure(highlightbackground=FARBE_GRUEN if n else FARBE_LINIE)
+
         summe = self._summe()
         self.summe_var.set(f"{summe} €")
         self.einzahlen_button.configure(
@@ -433,6 +464,7 @@ class CashCountApp:
     # Kamera, Modell, Bild hochladen
     # -----------------------------------------------------------------------
     def wechsle_kamera(self, event=None):
+        self.root.focus_set()   # Tastatur zurück, damit die Leertaste wieder geht
         name = self.kamera_var.get()
         if self.cap is not None:
             self.cap.release()
@@ -450,10 +482,11 @@ class CashCountApp:
         self.modus = "kamera"
         self.eingefroren = False
         self.verlauf.clear()
-        self.einfrieren_button.configure(text="Einfrieren")
+        self._zeige_knoepfe()
         self._status(f"Kamera: {name}", "green")
 
     def wechsle_modell(self, event=None):
+        self.root.focus_set()
         name = self.modell_var.get()
         if name == self.modell_name:
             return
@@ -489,7 +522,7 @@ class CashCountApp:
         self.modus = "bild"
         self.letztes_bild = frame
         self._werte_einzelbild_aus(frame)
-        self.einfrieren_button.configure(text="Zurück zur Kamera")
+        self._zeige_knoepfe()
         self._status(f"Bild: {Path(pfad).name}", "green")
 
     # -----------------------------------------------------------------------
@@ -516,21 +549,48 @@ class CashCountApp:
     # -----------------------------------------------------------------------
     # Einfrieren
     # -----------------------------------------------------------------------
+    def _zeige_knoepfe(self):
+        """Unter dem Bild: beim hochgeladenen Bild "Zurück zur Kamera", sonst "Einfrieren"."""
+        if self.modus == "bild":
+            self.einfrieren_button.pack_forget()
+            self.leertaste_hinweis.pack_forget()
+            self.kamera_button.pack(side="left")
+        else:
+            self.kamera_button.pack_forget()
+            self.einfrieren_button.pack(side="left")
+            self.leertaste_hinweis.pack(side="left", padx=(8, 0))
+            self.einfrieren_button.configure(text="Weiter" if self.eingefroren else "Einfrieren")
+
+    def zurueck_zur_kamera(self):
+        self.modus = "kamera"
+        self.eingefroren = False
+        self.verlauf.clear()
+        self._zeige_knoepfe()
+        if self.cap is None:
+            self._status("Keine Kamera aktiv - bitte oben eine Kamera auswählen.", "orange")
+        else:
+            self._status("Zurück zur Kamera.", "green")
+
     def umschalten_einfrieren(self):
         if self.modus == "bild":
-            # Vom hochgeladenen Bild zurück zum Live-Bild
-            self.modus = "kamera"
-            self.eingefroren = False
-            self.verlauf.clear()
-            self.einfrieren_button.configure(text="Einfrieren")
-            if self.cap is None:
-                self._status("Keine Kamera aktiv - bitte oben eine Kamera auswählen.", "orange")
-            else:
-                self._status("")
+            self.zurueck_zur_kamera()
             return
-
         self.eingefroren = not self.eingefroren
-        self.einfrieren_button.configure(text="Weiter" if self.eingefroren else "Einfrieren")
+        self._zeige_knoepfe()
+
+    def _bild_klick(self, event):
+        if self.modus == "kamera":
+            self.umschalten_einfrieren()
+
+    def _klick_irgendwo(self, event):
+        """Klick ins Hauptfenster (nicht in ein Eingabefeld/Auswahlfeld) -> Leertaste geht wieder."""
+        widget = event.widget
+        if not hasattr(widget, "winfo_toplevel"):
+            return   # z. B. die aufgeklappte Liste einer Auswahl
+        if isinstance(widget, (ttk.Entry, tk.Entry, ttk.Combobox)):
+            return
+        if widget.winfo_toplevel() is self.root:
+            self.root.focus_set()
 
     def _leertaste(self, event):
         # Beim Tippen in "Betrag" oder "Wofür" soll die Leertaste nicht einfrieren
@@ -679,6 +739,7 @@ class CashCountApp:
         if self._buche("Ausgabe", zweck, -betrag, None):
             self.betrag_eingabe.delete(0, "end")
             self.zweck_eingabe.delete(0, "end")
+            self.root.focus_set()   # Tastatur zurück, damit die Leertaste wieder einfriert
             self._status(f"{euro_text(betrag)} € ausgegeben ({zweck}).", "green")
 
     # -----------------------------------------------------------------------

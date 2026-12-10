@@ -42,11 +42,12 @@ Das KI-Modell rechnet dabei direkt auf dem Handy (ONNX Runtime Web), ein Laptop 
 
 - **Zählen:** Live-Kamera mit Boxen, Zählung, Einfrieren, Einzahlen
 - **Konto:** Kontostand, Ausgaben, Kontoverlauf, CSV-Download (gespeichert im Browser des Handys)
+- **Tempo:** Standardmäßig rechnet die App mit 416 × 416 Pixeln und nutzt, wenn das Handy es kann, den Grafikchip (WebGPU). Oben rechts steht, was gerade benutzt wird (z. B. „Bereit · GPU · 416“).
 
 Einrichten:
 
 ```
-python scripts/export_web_modell.py        # wandelt models/best_v3.pt in docs/app/model/best_v3.onnx um
+python scripts/export_web_modell.py        # wandelt models/best_v3.pt in docs/app/model/best_v3_416.onnx um
 ```
 
 Testen am Laptop: im Ordner `docs/app` den Befehl `python -m http.server 8000` starten und
@@ -59,8 +60,8 @@ nur über https. Über „Zum Startbildschirm hinzufügen“ sieht die Seite wie
 
 | Version | Datensatz | Bilder (inkl. Augmentation) | Klassen | Training | mAP50 (Validierung) |
 |---|---|---|---|---|---|
-| `models/best.pt` (v1) | cashcount | 155 | 5–200 € | 30 Epochen ab yolov8n | 0,995 |
-| `models/best_v2.pt` | cashcount_v2 | 2.071 | 5–200 € | 50 Epochen ab yolov8n | 0,985 |
+| `models/best.pt` (v1) | cashcount | 155 | 5–50 € | 30 Epochen ab yolov8n | 0,995 |
+| `models/best_v2.pt` | cashcount_v2 | 2.071 | 5–50 € | 50 Epochen ab yolov8n | 0,985 |
 | `models/best_v3.pt` | cashcount_v3 | 3.271 | 5–50 € | 30 Epochen ab v2 | 0,986 |
 
 v1 wurde auf sehr wenigen Bildern bewertet, der Wert ist daher wenig aussagekräftig.
