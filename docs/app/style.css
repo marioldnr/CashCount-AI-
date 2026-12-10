@@ -1,0 +1,155 @@
+/* Gleiche Farben wie die Desktop-App */
+:root {
+  --hintergrund: #eef1f5;
+  --karte: #ffffff;
+  --kopf: #1e293b;
+  --text: #0f172a;
+  --grau: #64748b;
+  --linie: #e2e8f0;
+  --gruen: #16a34a;
+  --rot: #dc2626;
+  --blau: #2563eb;
+  --schrift: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--hintergrund);
+  color: var(--text);
+  font-family: var(--schrift);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+
+/* ---------- Kopfzeile ---------- */
+.kopf {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background: var(--kopf); color: white;
+}
+.kopf h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.status {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: #334155; color: #cbd5e1;
+}
+.status.bereit { background: #14532d; color: #bbf7d0; }
+.status.fehler { background: #7f1d1d; color: #fecaca; }
+
+main { max-width: 560px; margin: 0 auto; padding: 12px; }
+
+.ansicht { display: none; }
+.ansicht.aktiv { display: block; }
+
+/* ---------- Karten ---------- */
+.karte {
+  background: var(--karte); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+.karte-titel {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--grau); margin-bottom: 10px;
+}
+
+/* ---------- Kamera ---------- */
+.kamera-box {
+  position: relative; border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+  background: #0f172a; min-height: 240px;
+}
+/* sobald das Video läuft, ist die Box genau so groß wie das Bild -> Boxen passen exakt */
+.kamera-box.laeuft { min-height: 0; }
+.kamera-box video, .kamera-box #standbild {
+  display: block; width: 100%; height: auto;
+}
+.kamera-box #standbild { position: absolute; inset: 0; height: 100%; }
+.kamera-box #boxen { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kamera-hinweis {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; color: #94a3b8; font-size: 15px;
+}
+.kamera-hinweis[hidden] { display: none; }
+.badge {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--blau); color: white; font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+}
+
+/* ---------- Scheine + Summe ---------- */
+.scheine { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.schein {
+  border: 1px solid var(--linie); border-radius: 10px; padding: 8px 4px; text-align: center;
+}
+.schein .wert { font-size: 13px; color: var(--grau); }
+.schein .anzahl { font-size: 22px; font-weight: 700; }
+.schein.aktiv { border-color: var(--gruen); background: #f0fdf4; }
+
+.summe-zeile {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1px solid var(--linie); margin-top: 12px; padding-top: 10px; font-size: 15px;
+}
+.summe { font-size: 28px; font-weight: 700; }
+
+.kontostand { font-size: 36px; font-weight: 700; }
+
+/* ---------- Knöpfe ---------- */
+.knopf-zeile { display: flex; gap: 8px; margin-top: 12px; }
+.knopf-zeile .knopf { flex: 1; }
+.knopf {
+  border: 0; border-radius: 10px; padding: 13px 12px;
+  font: 700 15px var(--schrift); color: white; cursor: pointer;
+}
+.knopf:active { filter: brightness(0.9); }
+.knopf:disabled { background: var(--linie); color: #94a3b8; }
+.knopf.gruen { background: var(--gruen); }
+.knopf.rot { background: var(--rot); }
+.knopf.blau { background: var(--blau); }
+.knopf.hell { background: var(--linie); color: var(--text); }
+
+/* ---------- Formular ---------- */
+.formular { display: grid; gap: 10px; }
+.formular label { display: grid; gap: 4px; font-size: 13px; color: var(--grau); }
+.formular input {
+  font: 16px var(--schrift); /* 16px verhindert das Hineinzoomen auf dem iPhone */
+  padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; color: var(--text);
+}
+.formular input:focus { outline: 2px solid var(--blau); border-color: transparent; }
+
+/* ---------- Verlauf ---------- */
+.verlauf { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.verlauf li {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--linie);
+}
+.verlauf li:last-child { border-bottom: 0; }
+.verlauf .text { font-size: 14px; }
+.verlauf .datum { font-size: 12px; color: var(--grau); }
+.verlauf .betrag { font-weight: 700; white-space: nowrap; }
+.verlauf .plus { color: var(--gruen); }
+.verlauf .minus { color: var(--rot); }
+.verlauf .leer { color: var(--grau); justify-content: center; }
+
+/* ---------- Meldung (kurz einblenden) ---------- */
+.meldung {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20;
+  max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 10px;
+  background: var(--text); color: white; font-size: 14px; text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.meldung.gruen { background: var(--gruen); }
+.meldung.rot { background: var(--rot); }
+
+/* ---------- Tabs unten ---------- */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; background: var(--karte); border-top: 1px solid var(--linie);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1; border: 0; background: none; padding: 16px 0 18px;
+  font: 700 15px var(--schrift); color: var(--grau);
+}
+.tab.aktiv { color: var(--blau); box-shadow: inset 0 3px 0 var(--blau); }

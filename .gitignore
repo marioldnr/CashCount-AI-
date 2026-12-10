@@ -29,3 +29,7 @@ unsichere_bilder/
 
 # Persönliche Kamera-Einstellungen (jeder hat seine eigene, Vorlage: src/kamera_config_beispiel.py)
 src/kamera_config.py
+
+# Handy-App (GitHub Pages): Modell und Icons müssen mit hoch
+!docs/app/model/*.onnx
+!docs/app/*.png

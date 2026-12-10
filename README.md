@@ -33,6 +33,26 @@ Standard: Webcam = 0, Handy per USB = 1. Wer etwas anderes braucht (z. B. DroidC
 kopiert `src/kamera_config_beispiel.py` nach `src/kamera_config.py` und passt sie an.
 Diese Datei wird nicht ins Git hochgeladen.
 
+## Handy-App
+
+Unter `docs/app/` liegt eine Version fürs Handy (iPhone und Android), die im Browser läuft.
+Das KI-Modell rechnet dabei direkt auf dem Handy (ONNX Runtime Web), ein Laptop wird nicht gebraucht.
+
+- **Zählen:** Live-Kamera mit Boxen, Zählung, Einfrieren, Einzahlen
+- **Konto:** Kontostand, Ausgaben, Kontoverlauf, CSV-Download (gespeichert im Browser des Handys)
+
+Einrichten:
+
+```
+python scripts/export_web_modell.py        # wandelt models/best_v3.pt in docs/app/model/best_v3.onnx um
+```
+
+Testen am Laptop: im Ordner `docs/app` den Befehl `python -m http.server 8000` starten und
+`http://localhost:8000` öffnen. Aufs Handy kommt die App über GitHub Pages
+(Settings → Pages → Branch `main`, Ordner `/docs`), Adresse dann
+`https://<github-name>.github.io/CashCount-AI-/app/`. Die Kamera funktioniert im Handy-Browser
+nur über https. Über „Zum Startbildschirm hinzufügen“ sieht die Seite wie eine App aus.
+
 ## Modelle
 
 | Version | Datensatz | Bilder (inkl. Augmentation) | Klassen | Training | mAP50 (Validierung) |
@@ -49,6 +69,8 @@ Helligkeit ±20 %, leichte Unschärfe – je 3 Varianten pro Trainingsbild.
 
 ```
 src/app.py                 Oberfläche (Tkinter): Erkennung, Konto, Kontoverlauf
+docs/app/                  Handy-App (HTML/JS, Modell als ONNX)
+scripts/export_web_modell.py   Modell für die Handy-App umwandeln
 src/kamera.py              Kamera suchen und öffnen (mit schnellem Check für WLAN-Kameras)
 src/fotos_aufnehmen.py     Trainingsfotos aufnehmen (Leertaste = Foto)
 src/kamera_finden.py       zeigt, welche Kameranummern funktionieren

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CashCount">
+  <title>CashCount AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <!-- ONNX Runtime: führt das KI-Modell direkt im Browser aus -->
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+</head>
+<body>
+  <header class="kopf">
+    <h1>CashCount AI</h1>
+    <span id="modell-status" class="status laedt">Modell lädt …</span>
+  </header>
+
+  <main>
+    <!-- ============ Ansicht: Zählen ============ -->
+    <section id="ansicht-zaehlen" class="ansicht aktiv">
+      <div class="kamera-box">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="standbild" hidden></canvas>
+        <canvas id="boxen"></canvas>
+        <div id="kamera-hinweis" class="kamera-hinweis">Kamera wird gestartet …</div>
+        <div id="eingefroren-badge" class="badge" hidden>Eingefroren</div>
+      </div>
+
+      <div class="karte">
+        <div class="karte-titel">Erkannte Scheine</div>
+        <div id="scheine" class="scheine"></div>
+        <div class="summe-zeile">
+          <span>Summe</span>
+          <span id="summe" class="summe">0 €</span>
+        </div>
+        <div class="knopf-zeile">
+          <button id="btn-einfrieren" class="knopf hell">Einfrieren</button>
+          <button id="btn-einzahlen" class="knopf gruen">Einzahlen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Ansicht: Konto ============ -->
+    <section id="ansicht-konto" class="ansicht">
+      <div class="karte">
+        <div class="karte-titel">Kontostand</div>
+        <div id="kontostand" class="kontostand">0,00 €</div>
+      </div>
+
+      <div class="karte">
+        <div class="karte-titel">Geld ausgeben</div>
+        <form id="form-ausgabe" class="formular" autocomplete="off">
+          <label>Betrag (€)
+            <input id="eingabe-betrag" inputmode="decimal" placeholder="z. B. 12,50">
+          </label>
+          <label>Wofür
+            <input id="eingabe-zweck" placeholder="z. B. Pizza">
+          </label>
+          <button type="submit" class="knopf rot">Ausgeben</button>
+        </form>
+      </div>
+
+      <div class="karte">
+        <div class="karte-titel">Kontoverlauf</div>
+        <ul id="verlauf" class="verlauf"></ul>
+        <div class="knopf-zeile">
+          <button id="btn-csv" class="knopf blau">CSV herunterladen</button>
+          <button id="btn-reset" class="knopf hell">Zurücksetzen</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="meldung" class="meldung" hidden></div>
+
+  <nav class="tabs">
+    <button class="tab aktiv" data-ansicht="ansicht-zaehlen">Zählen</button>
+    <button class="tab" data-ansicht="ansicht-konto">Konto</button>
+  </nav>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
