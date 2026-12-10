@@ -82,7 +82,7 @@ async function starteKamera() {
     video.srcObject = stream;
     await video.play();
     hinweis.hidden = true;
-    video.parentElement.classList.add("laeuft");
+    document.querySelector(".kamera-box").classList.add("laeuft");
   } catch (fehler) {
     console.error(fehler);
     hinweis.textContent = "Kein Zugriff auf die Kamera. Bitte in den Browser-Einstellungen erlauben.";
@@ -285,6 +285,7 @@ zeigeZaehlung();
 zeigeKonto();
 
 $("btn-einfrieren").addEventListener("click", umschaltenEinfrieren);
+$("bild").addEventListener("click", umschaltenEinfrieren);   // aufs Kamerabild tippen
 $("btn-einzahlen").addEventListener("click", einzahlen);
 $("form-ausgabe").addEventListener("submit", ausgeben);
 $("btn-csv").addEventListener("click", csvHerunterladen);

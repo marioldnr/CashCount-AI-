@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <!-- ONNX Runtime: führt das KI-Modell direkt im Browser aus -->
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 </head>
@@ -25,11 +25,14 @@
     <!-- ============ Ansicht: Zählen ============ -->
     <section id="ansicht-zaehlen" class="ansicht aktiv">
       <div class="kamera-box">
-        <video id="video" playsinline muted autoplay></video>
-        <canvas id="standbild" hidden></canvas>
-        <canvas id="boxen"></canvas>
+        <!-- Antippen des Bildes = Einfrieren / Weiter -->
+        <div id="bild" class="bild">
+          <video id="video" playsinline muted autoplay></video>
+          <canvas id="standbild" hidden></canvas>
+          <canvas id="boxen"></canvas>
+          <div id="eingefroren-badge" class="badge" hidden>Eingefroren · tippen zum Fortsetzen</div>
+        </div>
         <div id="kamera-hinweis" class="kamera-hinweis">Kamera wird gestartet …</div>
-        <div id="eingefroren-badge" class="badge" hidden>Eingefroren</div>
       </div>
 
       <div class="karte">
@@ -39,10 +42,12 @@
           <span>Summe</span>
           <span id="summe" class="summe">0 €</span>
         </div>
-        <div class="knopf-zeile">
-          <button id="btn-einfrieren" class="knopf hell">Einfrieren</button>
-          <button id="btn-einzahlen" class="knopf gruen">Einzahlen</button>
-        </div>
+      </div>
+
+      <!-- Feste Leiste über den Tabs: immer erreichbar, ohne zu scrollen -->
+      <div class="aktionsleiste">
+        <button id="btn-einfrieren" class="knopf hell">Einfrieren</button>
+        <button id="btn-einzahlen" class="knopf gruen">Einzahlen</button>
       </div>
     </section>
 
@@ -84,6 +89,6 @@
     <button class="tab" data-ansicht="ansicht-konto">Konto</button>
   </nav>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>
