@@ -35,6 +35,8 @@ Diese Datei wird nicht ins Git hochgeladen.
 
 ## Handy-App
 
+**Link:** https://marioldnr.github.io/CashCount-AI-/app/
+
 Unter `docs/app/` liegt eine Version fürs Handy (iPhone und Android), die im Browser läuft.
 Das KI-Modell rechnet dabei direkt auf dem Handy (ONNX Runtime Web), ein Laptop wird nicht gebraucht.
 
