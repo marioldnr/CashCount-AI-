@@ -22,3 +22,7 @@ __pycache__/
 
 # Datenordner, falls versehentlich im Repo angelegt
 CashCountAI_Daten/
+
+# Von der App erzeugt (persönliche Daten / Sammelbilder)
+protokoll/
+unsichere_bilder/
