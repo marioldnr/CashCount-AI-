@@ -1,0 +1,11 @@
+{
+  "version": "v4",
+  "klassen": [
+    "100_euro",
+    "10_euro",
+    "20_euro",
+    "50_euro",
+    "5_euro"
+  ],
+  "groesse": 416
+}

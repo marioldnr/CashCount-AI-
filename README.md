@@ -42,12 +42,12 @@ Das KI-Modell rechnet dabei direkt auf dem Handy (ONNX Runtime Web), ein Laptop 
 
 - **Zählen:** Live-Kamera mit Boxen, Zählung, Einfrieren, Einzahlen
 - **Konto:** Kontostand, Ausgaben, Kontoverlauf, CSV-Download (gespeichert im Browser des Handys)
-- **Tempo:** Standardmäßig rechnet die App mit 416 × 416 Pixeln und nutzt, wenn das Handy es kann, den Grafikchip (WebGPU). Oben rechts steht, was gerade benutzt wird (z. B. „Bereit · GPU · 416“).
+- **Tempo:** Standardmäßig rechnet die App mit 416 × 416 Pixeln und nutzt, wenn das Handy es kann, den Grafikchip (WebGPU). Oben rechts steht, was gerade benutzt wird (z. B. „v4 · GPU · 416“).
 
 Einrichten:
 
 ```
-python scripts/export_web_modell.py        # wandelt models/best_v3.pt in docs/app/model/best_v3_416.onnx um
+python scripts/export_web_modell.py        # models/best_v4.pt -> docs/app/model/modell_416.onnx + modell_416.json
 ```
 
 Testen am Laptop: im Ordner `docs/app` den Befehl `python -m http.server 8000` starten und
@@ -63,9 +63,10 @@ nur über https. Über „Zum Startbildschirm hinzufügen“ sieht die Seite wie
 | `models/best.pt` (v1) | cashcount | 155 | 5–50 € | 30 Epochen ab yolov8n | 0,995 |
 | `models/best_v2.pt` | cashcount_v2 | 2.071 | 5–50 € | 50 Epochen ab yolov8n | 0,985 |
 | `models/best_v3.pt` | cashcount_v3 | 3.271 | 5–50 € | 30 Epochen ab v2 | 0,986 |
+| `models/best_v4.pt` | cashcount_v4 | 3.510 | 5–100 € | 40 Epochen ab v3 | 0,978 |
 
 v1 wurde auf sehr wenigen Bildern bewertet, der Wert ist daher wenig aussagekräftig.
-Die App nutzt standardmäßig **v3**. Augmentation in Roboflow (ab v2): Drehung ±15°,
+Beide Apps nutzen standardmäßig **v4** (v4 wurde mit schwierigeren Bildern geprüft: neuer 100er, dunklere Fotos). Augmentation in Roboflow (ab v2): Drehung ±15°,
 Helligkeit ±20 %, leichte Unschärfe – je 3 Varianten pro Trainingsbild.
 
 ## Struktur
@@ -91,8 +92,8 @@ runs/                      Trainingsergebnisse, Grafiken (nicht im Git)
 
 ```
 python train.py --epochs 50
-python evaluate.py models/best_v3.pt
-python count.py models/best_v3.pt --quelle bild.jpg
+python evaluate.py models/best_v4.pt --data datasets/cashcount_v4/data.yaml
+python count.py models/best_v4.pt --quelle bild.jpg
 ```
 
 Ergebnisse und Grafiken (z. B. `results.png`, `confusion_matrix.png`) liegen in `runs/detect/<name>/`.

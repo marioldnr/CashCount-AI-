@@ -1,7 +1,7 @@
 // Konto: Buchungen werden im Browser des Handys gespeichert (localStorage).
 // Beträge werden intern in Cent gerechnet, damit keine Rundungsfehler entstehen (0,1 + 0,2 ...).
 
-import { WERTE } from "./erkennung.js";
+import { WERTE } from "./erkennung.js?v=5";
 
 const SPEICHER_SCHLUESSEL = "cashcount_konto_v1";
 

@@ -38,7 +38,7 @@ from kamera import finde_kamera, kamera_liste, oeffne_quelle
 # ---------------------------------------------------------------------------
 PROJEKT = Path(__file__).resolve().parent.parent
 MODELL_ORDNER = PROJEKT / "models"
-STANDARD_MODELL = "best_v3.pt"   # wird beim Start ausgewählt, falls vorhanden
+STANDARD_MODELL = "best_v4.pt"   # v4: 5, 10, 20, 50 und 100 € (wird beim Start ausgewählt, falls vorhanden)
 CONF = 0.5           # Ab dieser Sicherheit wird ein Schein gezählt (0 bis 1)
 BILD_BREITE = 760    # Breite des Kamerabilds in der Oberfläche (Pixel)
 LETZTE_BUCHUNGEN = 3   # so viele Buchungen stehen in der Seitenleiste

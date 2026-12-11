@@ -2,18 +2,24 @@
 // Kamera -> Modell (läuft per ONNX Runtime direkt im Browser) -> Boxen zählen -> Konto
 
 import {
-  CONF, IOU, WERTE, auswerten, glaetten, summe, vorbereiten, zaehlen,
-} from "./erkennung.js";
-import * as konto from "./konto.js";
+  CONF, IOU, KLASSEN, WERTE, auswerten, glaetten, setzeKlassen, summe, vorbereiten, zaehlen,
+} from "./erkennung.js?v=5";
+import * as konto from "./konto.js?v=5";
 
-// Erst das schnellere 416er-Modell versuchen, sonst das 640er (scripts/export_web_modell.py)
+// Reihenfolge = welches Modell zuerst versucht wird (scripts/export_web_modell.py legt sie an).
+// Zu jedem Modell gehört eine .json mit seinen Scheinen; die alten v3-Dateien haben keine.
 const MODELLE = [
-  { datei: "model/best_v3_416.onnx", groesse: 416 },
-  { datei: "model/best_v3.onnx", groesse: 640 },
+  { datei: "model/modell_416.onnx", info: "model/modell_416.json", groesse: 416 },
+  { datei: "model/modell_640.onnx", info: "model/modell_640.json", groesse: 640 },
+  { datei: "model/best_v3_416.onnx", info: null, groesse: 416 },
+  { datei: "model/best_v3.onnx", info: null, groesse: 640 },
 ];
+const V3_INFO = { version: "v3", klassen: ["10_euro", "20_euro", "50_euro", "5_euro"] };
 const ORT_CDN = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 const GLAETTUNG_BILDER = 5;   // Handy schafft weniger Bilder pro Sekunde als der Laptop
-const FARBEN = { "5_euro": "#64748b", "10_euro": "#dc2626", "20_euro": "#2563eb", "50_euro": "#ea580c" };
+const FARBEN = {
+  "5_euro": "#64748b", "10_euro": "#dc2626", "20_euro": "#2563eb", "50_euro": "#ea580c", "100_euro": "#16a34a",
+};
 
 // ---------------------------------------------------------------------------
 // Elemente
@@ -94,6 +100,19 @@ async function oeffneModell(modell, backend) {
   }
 }
 
+/** Liest die .json zum Modell (Version + Scheine in der Reihenfolge des Modells). */
+async function ladeInfo(modell) {
+  if (!modell.info) return V3_INFO;
+  try {
+    const antwort = await fetch(modell.info, { cache: "no-cache" });
+    if (!antwort.ok) return null;
+    const info = await antwort.json();
+    return Array.isArray(info.klassen) ? info : null;
+  } catch {
+    return null;
+  }
+}
+
 async function ladeModell() {
   try {
     await ladeOrt();
@@ -106,12 +125,17 @@ async function ladeModell() {
 
   const backends = navigator.gpu ? ["webgpu", "wasm"] : ["wasm"];
   for (const modell of MODELLE) {
+    const info = await ladeInfo(modell);
+    if (!info) continue;   // dieses Modell gibt es nicht
     for (const backend of backends) {
       const s = await oeffneModell(modell, backend);
       if (s) {
         session = s;
         modellGroesse = modell.groesse;
-        modellStatus(`Bereit · ${backend === "webgpu" ? "GPU" : "CPU"} · ${modell.groesse}`, "bereit");
+        setzeKlassen(info.klassen);
+        baueScheine();
+        zeigeZaehlung();
+        modellStatus(`${info.version} · ${backend === "webgpu" ? "GPU" : "CPU"} · ${modell.groesse}`, "bereit");
         return;
       }
     }
@@ -209,7 +233,12 @@ function zeichneBoxen(boxen) {
 function baueScheine() {
   const ziel = $("scheine");
   ziel.innerHTML = "";
-  for (const klasse of Object.keys(WERTE)) {
+  // nur Scheine, die das geladene Modell kennt, sortiert nach Wert
+  const sichtbar = Object.keys(WERTE)
+    .filter((k) => KLASSEN.includes(k))
+    .sort((a, b) => WERTE[a] - WERTE[b]);
+  ziel.style.gridTemplateColumns = `repeat(${sichtbar.length}, 1fr)`;
+  for (const klasse of sichtbar) {
     const el = document.createElement("div");
     el.className = "schein";
     el.id = `schein-${klasse}`;
@@ -221,6 +250,7 @@ function baueScheine() {
 function zeigeZaehlung() {
   for (const [klasse, anzahl] of Object.entries(erkannt)) {
     const el = $(`schein-${klasse}`);
+    if (!el) continue;   // Schein, den das Modell nicht kennt
     el.querySelector(".anzahl").textContent = anzahl;
     el.classList.toggle("aktiv", anzahl > 0);
   }

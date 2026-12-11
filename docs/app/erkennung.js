@@ -1,10 +1,12 @@
 // Erkennung: Bild vorbereiten, YOLO-Ausgabe in Boxen umrechnen, Scheine zählen.
 // Diese Datei enthält nur Rechenlogik (keine Oberfläche) und lässt sich deshalb einzeln testen.
 
-// Reihenfolge der Klassen GENAU wie in datasets/cashcount_v3/data.yaml (names: [...])
-export const KLASSEN = ["10_euro", "20_euro", "50_euro", "5_euro"];
+// Reihenfolge der Klassen GENAU wie im Modell. Die App liest sie beim Start aus
+// model/modell_416.json (schreibt scripts/export_web_modell.py). Standard = Reihenfolge von v3.
+export let KLASSEN = ["10_euro", "20_euro", "50_euro", "5_euro"];
+export function setzeKlassen(liste) { KLASSEN = liste; }
 
-export const WERTE = { "5_euro": 5, "10_euro": 10, "20_euro": 20, "50_euro": 50 };
+export const WERTE = { "5_euro": 5, "10_euro": 10, "20_euro": 20, "50_euro": 50, "100_euro": 100 };
 
 export const EINGABE = 640;        // Standard-Bildgröße (Training); die Handy-App nutzt meist 416 (schneller)
 export const CONF = 0.5;           // ab dieser Sicherheit wird ein Schein gezählt
