@@ -35,7 +35,7 @@ Diese Datei wird nicht ins Git hochgeladen.
 
 ## Handy-App
 
-**Link:** https://marioldnr.github.io/CashCount-AI-/app/
+**Link:** https://marioldnr.github.io/CashCount-AI-/docs/app/
 
 Unter `docs/app/` liegt eine Version fürs Handy (iPhone und Android), die im Browser läuft.
 Das KI-Modell rechnet dabei direkt auf dem Handy (ONNX Runtime Web), ein Laptop wird nicht gebraucht.
@@ -53,7 +53,7 @@ python scripts/export_web_modell.py        # models/best_v4.pt -> docs/app/model
 Testen am Laptop: im Ordner `docs/app` den Befehl `python -m http.server 8000` starten und
 `http://localhost:8000` öffnen. Aufs Handy kommt die App über GitHub Pages
 (Settings → Pages → Branch `main`, Ordner `/docs`), Adresse dann
-`https://<github-name>.github.io/CashCount-AI-/app/`. Die Kamera funktioniert im Handy-Browser
+`https://<github-name>.github.io/CashCount-AI-/docs/app/`. Die Kamera funktioniert im Handy-Browser
 nur über https. Über „Zum Startbildschirm hinzufügen“ sieht die Seite wie eine App aus.
 
 ## Modelle
