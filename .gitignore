@@ -33,3 +33,6 @@ src/kamera_config.py
 # Handy-App (GitHub Pages): Modell und Icons müssen mit hoch
 !docs/app/model/*.onnx
 !docs/app/*.png
+
+# Abgabe-Dateien (ZIP, PDF) und erzeugte Doku-Daten
+abgabe/

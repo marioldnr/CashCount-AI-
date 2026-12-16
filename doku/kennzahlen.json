@@ -1,0 +1,201 @@
+{
+  "modell": "C:\\Wirtschaftinformatik\\KI\\KI Projekt\\github\\CashCount-AI-\\models\\best_v4.pt",
+  "datensatz": "C:\\Wirtschaftinformatik\\KI\\KI Projekt\\github\\CashCount-AI-\\datasets\\cashcount_v4\\data.yaml",
+  "klassen": [
+    "100_euro",
+    "10_euro",
+    "20_euro",
+    "50_euro",
+    "5_euro"
+  ],
+  "datensatz_statistik": {
+    "train": {
+      "bilder": 3071,
+      "bilder_ohne_schein": 45,
+      "je_klasse": {
+        "100_euro": {
+          "bilder": 210,
+          "objekte": 210
+        },
+        "10_euro": {
+          "bilder": 1550,
+          "objekte": 1553
+        },
+        "20_euro": {
+          "bilder": 1742,
+          "objekte": 2054
+        },
+        "50_euro": {
+          "bilder": 1680,
+          "objekte": 1680
+        },
+        "5_euro": {
+          "bilder": 1755,
+          "objekte": 1755
+        }
+      }
+    },
+    "valid": {
+      "bilder": 294,
+      "bilder_ohne_schein": 4,
+      "je_klasse": {
+        "100_euro": {
+          "bilder": 20,
+          "objekte": 20
+        },
+        "10_euro": {
+          "bilder": 150,
+          "objekte": 151
+        },
+        "20_euro": {
+          "bilder": 172,
+          "objekte": 198
+        },
+        "50_euro": {
+          "bilder": 152,
+          "objekte": 152
+        },
+        "5_euro": {
+          "bilder": 160,
+          "objekte": 160
+        }
+      }
+    },
+    "test": {
+      "bilder": 145,
+      "bilder_ohne_schein": 2,
+      "je_klasse": {
+        "100_euro": {
+          "bilder": 10,
+          "objekte": 10
+        },
+        "10_euro": {
+          "bilder": 69,
+          "objekte": 69
+        },
+        "20_euro": {
+          "bilder": 79,
+          "objekte": 94
+        },
+        "50_euro": {
+          "bilder": 72,
+          "objekte": 72
+        },
+        "5_euro": {
+          "bilder": 84,
+          "objekte": 84
+        }
+      }
+    }
+  },
+  "test_gesamt": {
+    "precision": 0.972,
+    "recall": 0.9706,
+    "map50": 0.9869,
+    "map50_95": 0.9401,
+    "f1": 0.9713
+  },
+  "test_je_klasse": {
+    "100_euro": {
+      "precision": 0.8798,
+      "recall": 0.9,
+      "f1": 0.8898,
+      "map50": 0.9664,
+      "map50_95": 0.9038
+    },
+    "10_euro": {
+      "precision": 0.9978,
+      "recall": 1.0,
+      "f1": 0.9989,
+      "map50": 0.995,
+      "map50_95": 0.9642
+    },
+    "20_euro": {
+      "precision": 1.0,
+      "recall": 0.9651,
+      "f1": 0.9822,
+      "map50": 0.985,
+      "map50_95": 0.929
+    },
+    "50_euro": {
+      "precision": 0.9945,
+      "recall": 1.0,
+      "f1": 0.9972,
+      "map50": 0.995,
+      "map50_95": 0.9712
+    },
+    "5_euro": {
+      "precision": 0.9878,
+      "recall": 0.988,
+      "f1": 0.9879,
+      "map50": 0.9933,
+      "map50_95": 0.932
+    }
+  },
+  "konfusionsmatrix": {
+    "achsen": "Zeile = vorhergesagt, Spalte = wahr, letzte = background",
+    "beschriftung": [
+      "100_euro",
+      "10_euro",
+      "20_euro",
+      "50_euro",
+      "5_euro",
+      "background"
+    ],
+    "werte": [
+      [
+        10,
+        0,
+        0,
+        0,
+        0,
+        50
+      ],
+      [
+        0,
+        69,
+        0,
+        0,
+        0,
+        26
+      ],
+      [
+        0,
+        0,
+        92,
+        0,
+        0,
+        63
+      ],
+      [
+        0,
+        0,
+        0,
+        71,
+        0,
+        14
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        83,
+        57
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "accuracy": {
+    "gesamt": 0.6063,
+    "klassifikation": 1.0
+  },
+  "ultralytics_ordner_test": "C:\\Wirtschaftinformatik\\KI\\KI Projekt\\github\\CashCount-AI-\\runs\\detect\\doku_test"
+}
