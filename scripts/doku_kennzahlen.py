@@ -30,7 +30,8 @@ a = p.parse_args()
 
 ZIEL = ROOT / "doku"
 ZIEL.mkdir(exist_ok=True)
-daten = yaml.safe_load(open(a.data, encoding="utf-8"))
+with open(a.data, encoding="utf-8") as f:
+    daten = yaml.safe_load(f)
 namen = daten["names"]
 if isinstance(namen, dict):
     namen = [namen[i] for i in sorted(namen)]
@@ -92,7 +93,7 @@ try:
             "precision": zahl(box.p[i]), "recall": zahl(box.r[i]), "f1": zahl(box.f1[i]),
             "map50": zahl(box.ap50[i]), "map50_95": zahl(box.ap[i]),
         }
-except Exception as fehler:  # ältere/neuere Ultralytics-Versionen
+except (AttributeError, IndexError, KeyError, TypeError) as fehler:  # ältere/neuere Ultralytics-Versionen
     print("Werte je Klasse nicht verfügbar:", fehler)
 ergebnis["test_je_klasse"] = je_klasse
 
@@ -114,7 +115,7 @@ try:
         # von den gefundenen Scheinen: wie oft war der Wert richtig?
         "klassifikation": zahl(richtig / erkannt_und_zugeordnet) if erkannt_und_zugeordnet else 0.0,
     }
-except Exception as fehler:
+except (AttributeError, IndexError, KeyError, TypeError) as fehler:
     print("Konfusionsmatrix nicht verfügbar:", fehler)
 
 ergebnis["ultralytics_ordner_test"] = str(m.save_dir)
